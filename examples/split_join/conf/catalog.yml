@@ -1,0 +1,13 @@
+all_inventory:
+  path: data/all_inventory.csv
+grouped: {}
+stores:
+  placeholder: "store"
+  template:
+    inventory:
+      path: "out/{store}_inventory.csv"
+    total_value: {}
+  names: [north, south, east]
+store_values: {}
+report:
+  path: out/report.json

@@ -1,0 +1,108 @@
+{
+  "name": "sales_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "filter_months",
+      "type_string": "sales_app::sales::sales_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140727781124232,
+        140727781124624
+      ],
+      "output_dataset_ids": [
+        140727781124272
+      ]
+    },
+    {
+      "id": 1,
+      "name": "compute_total",
+      "type_string": "sales_app::sales::sales_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140727781124272
+      ],
+      "output_dataset_ids": [
+        140727781124336
+      ]
+    },
+    {
+      "id": 2,
+      "name": "build_chart",
+      "type_string": "sales_app::sales::build_chart",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140727781124272,
+        140727781124336
+      ],
+      "output_dataset_ids": [
+        140727781124312
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 0,
+      "to_node": 1,
+      "dataset_id": 140727781124272
+    },
+    {
+      "from_node": 0,
+      "to_node": 2,
+      "dataset_id": 140727781124272
+    },
+    {
+      "from_node": 1,
+      "to_node": 2,
+      "dataset_id": 140727781124336
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140727781124232,
+      "name": "catalog.raw_sales",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140727781124624,
+      "name": "params.min_sales",
+      "type_string": "pondrs::datasets::param::Param<i64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140727781124272,
+      "name": "catalog.filtered_sales",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140727781124336,
+      "name": "catalog.total_sales",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<i64>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 140727781124312,
+      "name": "catalog.chart",
+      "type_string": "pondrs::datasets::plotly_dataset::PlotlyDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

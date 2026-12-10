@@ -1,0 +1,16 @@
+{
+  "_comment": "Written by hand from no_std_example.rs, which has no CLI to run `viz --output`.",
+  "nodes": [
+    {"name": "multiply"},
+    {"name": "transform"},
+    {"name": "transform/add_offset"},
+    {"name": "transform/square"}
+  ],
+  "datasets": [
+    {"name": "catalog.a"},
+    {"name": "catalog.b"},
+    {"name": "catalog.c"},
+    {"name": "params.offset"},
+    {"name": "params.scale"}
+  ]
+}

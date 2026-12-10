@@ -1,0 +1,20 @@
+{
+  "grand_total": 14207.15,
+  "stores": [
+    {
+      "share_pct": 37.95,
+      "store": "east",
+      "total_value": 5392.25
+    },
+    {
+      "share_pct": 32.53,
+      "store": "south",
+      "total_value": 4621.6
+    },
+    {
+      "share_pct": 29.52,
+      "store": "north",
+      "total_value": 4193.3
+    }
+  ]
+}

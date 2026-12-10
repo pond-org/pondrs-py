@@ -1,0 +1,7 @@
+raw_sales:
+  path: data/monthly_sales.csv
+filtered_sales:
+  path: out/filtered_sales.csv
+total_sales: {}
+chart:
+  path: out/sales_chart.json

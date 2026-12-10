@@ -1,0 +1,222 @@
+{
+  "name": "recurrent_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "train",
+      "type_string": "unrolled",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "input_dataset_ids": [
+        140723850380776,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177761040
+      ]
+    },
+    {
+      "id": 1,
+      "name": "train/0",
+      "type_string": "recurrent_app::recurrent::step",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140723850380776,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177760944
+      ]
+    },
+    {
+      "id": 2,
+      "name": "train/1",
+      "type_string": "recurrent_app::recurrent::step",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94056177760944,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177760968
+      ]
+    },
+    {
+      "id": 3,
+      "name": "train/2",
+      "type_string": "recurrent_app::recurrent::step",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94056177760968,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177760992
+      ]
+    },
+    {
+      "id": 4,
+      "name": "train/3",
+      "type_string": "recurrent_app::recurrent::step",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94056177760992,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177761016
+      ]
+    },
+    {
+      "id": 5,
+      "name": "train/4",
+      "type_string": "recurrent_app::recurrent::step",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94056177761016,
+        140723850381128,
+        140723850381136
+      ],
+      "output_dataset_ids": [
+        94056177761040
+      ]
+    },
+    {
+      "id": 6,
+      "name": "report",
+      "type_string": "recurrent_app::recurrent::pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94056177761040
+      ],
+      "output_dataset_ids": [
+        140723850380824
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 1,
+      "to_node": 2,
+      "dataset_id": 94056177760944
+    },
+    {
+      "from_node": 2,
+      "to_node": 3,
+      "dataset_id": 94056177760968
+    },
+    {
+      "from_node": 3,
+      "to_node": 4,
+      "dataset_id": 94056177760992
+    },
+    {
+      "from_node": 4,
+      "to_node": 5,
+      "dataset_id": 94056177761016
+    },
+    {
+      "from_node": 5,
+      "to_node": 6,
+      "dataset_id": 94056177761040
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140723850380776,
+      "name": "catalog.init_weights",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140723850381128,
+      "name": "params.target",
+      "type_string": "pondrs::datasets::param::Param<f64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140723850381136,
+      "name": "params.learning_rate",
+      "type_string": "pondrs::datasets::param::Param<f64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94056177761040,
+      "name": "catalog.checkpoints.4",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94056177760944,
+      "name": "catalog.checkpoints.0",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94056177760968,
+      "name": "catalog.checkpoints.1",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94056177760992,
+      "name": "catalog.checkpoints.2",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94056177761016,
+      "name": "catalog.checkpoints.3",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140723850380824,
+      "name": "catalog.report",
+      "type_string": "pondrs::datasets::json::JsonDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

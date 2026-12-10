@@ -1,0 +1,8 @@
+init_weights:
+  path: data/init.txt
+checkpoints:
+  count: 5
+  template:
+    path: "out/ckpt/epoch_{i}.txt"
+report:
+  path: out/report.json

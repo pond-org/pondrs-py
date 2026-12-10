@@ -1,0 +1,63 @@
+[package]
+name = "pondrs-py"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Python bindings for the pondrs pipeline library"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "pondrs_py"
+# cdylib: the `pondrs._native` extension module built by maturin.
+# rlib: lets a project crate embed pondrs-py in its own extension module
+# (see PLAN.md §4.3).
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The local pondrs checkout, not crates.io: the bindings need changes that are
+# not released yet (PLAN.md §2).
+pondrs = { path = "../yggdrasil" }
+# pyo3 0.29 is pinned by pyo3-polars 0.28 (polars 0.55, as in pondrs).
+# `extension-module` is enabled from pyproject.toml only, so `cargo test` links.
+pyo3 = { version = "0.29", features = ["abi3-py310"] }
+pyo3-polars = "0.28"
+numpy = "0.29"
+# Same versions pondrs resolves; these name pondrs' own value types.
+polars = { version = "0.55", default-features = false, features = ["csv", "parquet", "fmt", "dtype-slim"] }
+plotly = "0.14"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+yaml-rust2 = "0.13"
+thiserror = "2"
+indexmap = "2"
+schemars = "1"
+clap = { version = "4", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+# For the viz server pondrs runs (`pondrs::viz`): its broadcast channel.
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+pyo3 = { version = "0.29", features = ["auto-initialize"] }
+tempfile = "3"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Same allow-list as pondrs (see its Cargo.toml for the reasons).
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+needless_pass_by_value = "allow"
+too_many_lines = "allow"
+cast_precision_loss = "allow"
+use_self = "warn"
+undocumented_unsafe_blocks = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+mem_forget = "warn"

@@ -1,0 +1,20 @@
+sources:
+  station_readings:
+    path: data/stations
+    ext: csv
+    dataset:
+      path: ''
+  station_metadata:
+    path: data/station_metadata.yml
+analysis:
+  combined_readings:
+    path: out/combined_readings.csv
+  weather_summary: {}
+  anomalies:
+    path: out/anomalies.csv
+reports:
+  temperature_chart:
+    path: out/temperature_chart.json
+  rainfall_chart:
+    path: out/rainfall_chart.json
+  validation_passed: {}

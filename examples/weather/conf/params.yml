@@ -1,0 +1,8 @@
+analysis:
+  anomaly_threshold: 2.0
+  baseline:
+    start_month: 1
+    end_month: 12
+display:
+  chart_title: Weather Analysis 2024
+  top_n: 5

@@ -1,0 +1,5 @@
+sensor: {register: sensor}
+status: {register: status}
+led_ok: {register: status, bit: 0, label: LED_OK}
+led_warn: {register: status, bit: 1, label: LED_WARN}
+led_crit: {register: status, bit: 2, label: LED_CRIT}

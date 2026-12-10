@@ -1,0 +1,265 @@
+{
+  "name": "weather_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "data_prep",
+      "type_string": "pipeline",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        1,
+        2
+      ],
+      "input_dataset_ids": [
+        140721037026832,
+        140721037026920
+      ],
+      "output_dataset_ids": [
+        140721037026944
+      ]
+    },
+    {
+      "id": 1,
+      "name": "data_prep/merge_stations",
+      "type_string": "weather_app::weather::merge_stations",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037026832
+      ],
+      "output_dataset_ids": [
+        140721037026944
+      ]
+    },
+    {
+      "id": 2,
+      "name": "data_prep/load_metadata",
+      "type_string": "weather_app::weather::load_metadata",
+      "is_pipe": false,
+      "parent_pipe": 0,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037026920
+      ],
+      "output_dataset_ids": []
+    },
+    {
+      "id": 3,
+      "name": "compute_summary",
+      "type_string": "weather_app::weather::compute_summary",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037026944,
+        140721037027128
+      ],
+      "output_dataset_ids": [
+        140721037027024
+      ]
+    },
+    {
+      "id": 4,
+      "name": "detect_anomalies",
+      "type_string": "weather_app::weather::detect_anomalies",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037026944,
+        140721037027120
+      ],
+      "output_dataset_ids": [
+        140721037026984
+      ]
+    },
+    {
+      "id": 5,
+      "name": "reporting",
+      "type_string": "pipeline",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        6,
+        7
+      ],
+      "input_dataset_ids": [
+        140721037027024,
+        140721037027088
+      ],
+      "output_dataset_ids": [
+        140721037027032,
+        140721037027056
+      ]
+    },
+    {
+      "id": 6,
+      "name": "reporting/plot_temperatures",
+      "type_string": "weather_app::weather::plot_temperatures",
+      "is_pipe": false,
+      "parent_pipe": 5,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037027024,
+        140721037027088
+      ],
+      "output_dataset_ids": [
+        140721037027032
+      ]
+    },
+    {
+      "id": 7,
+      "name": "reporting/plot_rainfall",
+      "type_string": "weather_app::weather::plot_rainfall",
+      "is_pipe": false,
+      "parent_pipe": 5,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037027024,
+        140721037027088
+      ],
+      "output_dataset_ids": [
+        140721037027056
+      ]
+    },
+    {
+      "id": 8,
+      "name": "validate_reports",
+      "type_string": "weather_app::weather::validate_reports",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140721037027032,
+        140721037027056
+      ],
+      "output_dataset_ids": [
+        140721037027080
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 1,
+      "to_node": 3,
+      "dataset_id": 140721037026944
+    },
+    {
+      "from_node": 1,
+      "to_node": 4,
+      "dataset_id": 140721037026944
+    },
+    {
+      "from_node": 3,
+      "to_node": 6,
+      "dataset_id": 140721037027024
+    },
+    {
+      "from_node": 3,
+      "to_node": 7,
+      "dataset_id": 140721037027024
+    },
+    {
+      "from_node": 6,
+      "to_node": 8,
+      "dataset_id": 140721037027032
+    },
+    {
+      "from_node": 7,
+      "to_node": 8,
+      "dataset_id": 140721037027056
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140721037026832,
+      "name": "catalog.sources.station_readings",
+      "type_string": "pondrs::datasets::partitioned::PartitionedDataset<pondrs::datasets::polars::PolarsCsvDataset>",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037026920,
+      "name": "catalog.sources.station_metadata",
+      "type_string": "pondrs::datasets::yaml::YamlDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037026944,
+      "name": "catalog.analysis.combined_readings",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027128,
+      "name": "params.analysis.baseline",
+      "type_string": "pondrs::datasets::param::Param<weather_app::weather::BaselinePeriod>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027024,
+      "name": "catalog.analysis.weather_summary",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<weather_app::weather::WeatherSummary>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027120,
+      "name": "params.analysis.anomaly_threshold",
+      "type_string": "pondrs::datasets::param::Param<f64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037026984,
+      "name": "catalog.analysis.anomalies",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027088,
+      "name": "params.display.chart_title",
+      "type_string": "pondrs::datasets::param::Param<alloc::string::String>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027032,
+      "name": "catalog.reports.temperature_chart",
+      "type_string": "pondrs::datasets::plotly_dataset::PlotlyDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027056,
+      "name": "catalog.reports.rainfall_chart",
+      "type_string": "pondrs::datasets::plotly_dataset::PlotlyDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140721037027080,
+      "name": "catalog.reports.validation_passed",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<bool>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+store,product,quantity,unit_price
+north,Widget A,120,9.99
+north,Widget B,45,24.50
+north,Widget C,8,149.00
+north,Widget D,200,3.50
+south,Widget A,90,9.99
+south,Widget B,60,24.50
+south,Widget C,15,149.00
+south,Widget D,5,3.50
+east,Widget A,75,9.99
+east,Widget B,30,24.50
+east,Widget C,22,149.00
+east,Widget D,180,3.50

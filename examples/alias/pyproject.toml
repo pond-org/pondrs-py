@@ -1,0 +1,5 @@
+# Lets `python -m pondrs` find this example (PLAN.md §9.1).
+[tool.pondrs]
+catalog = "pipeline:Catalog"
+pipeline = "pipeline:pipeline"
+hooks = "pipeline:hooks"

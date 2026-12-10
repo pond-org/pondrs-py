@@ -1,0 +1,15 @@
+north:
+  name: Station North
+  latitude: 64.1
+  longitude: 21.9
+  elevation: 450
+south:
+  name: Station South
+  latitude: 28.5
+  longitude: -16.3
+  elevation: 52
+east:
+  name: Station East
+  latitude: 48.2
+  longitude: 16.4
+  elevation: 171

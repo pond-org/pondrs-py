@@ -1,0 +1,83 @@
+{
+  "name": "alias_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "generate_csv",
+      "type_string": "alias_app::generate_csv",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [],
+      "output_dataset_ids": [
+        140728739867608
+      ]
+    },
+    {
+      "id": 1,
+      "name": "text_to_csv",
+      "type_string": "pondrs::pipeline::alias::Alias<'_, pondrs::datasets::text::TextDataset, pondrs::datasets::polars::PolarsCsvDataset, &str>",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140728739867608
+      ],
+      "output_dataset_ids": [
+        140728739867632
+      ]
+    },
+    {
+      "id": 2,
+      "name": "build_chart",
+      "type_string": "alias_app::build_chart",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140728739867632
+      ],
+      "output_dataset_ids": [
+        140728739867672
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 0,
+      "to_node": 1,
+      "dataset_id": 140728739867608
+    },
+    {
+      "from_node": 1,
+      "to_node": 2,
+      "dataset_id": 140728739867632
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140728739867608,
+      "name": "catalog.csv_text",
+      "type_string": "pondrs::datasets::text::TextDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140728739867632,
+      "name": "catalog.csv_data",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140728739867672,
+      "name": "catalog.chart",
+      "type_string": "pondrs::datasets::plotly_dataset::PlotlyDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

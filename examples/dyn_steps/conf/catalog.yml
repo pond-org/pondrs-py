@@ -1,0 +1,6 @@
+readings:
+  path: data/readings.csv
+  separator: ","
+summary: {}
+report:
+  path: out/report.json

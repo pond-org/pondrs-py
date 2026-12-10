@@ -1,0 +1,293 @@
+{
+  "name": "split_join_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "group_by_store",
+      "type_string": "split_join_app::split_join::group_by_store",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140737158842080
+      ],
+      "output_dataset_ids": [
+        140737158842216
+      ]
+    },
+    {
+      "id": 1,
+      "name": "split_stores",
+      "type_string": "split_join_app::split_join::pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140737158842216
+      ],
+      "output_dataset_ids": [
+        94846478567648,
+        94846478567576,
+        94846478567792
+      ]
+    },
+    {
+      "id": 2,
+      "name": "north",
+      "type_string": "pipeline",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        3
+      ],
+      "input_dataset_ids": [
+        94846478567648,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567688
+      ]
+    },
+    {
+      "id": 3,
+      "name": "north/compute_store_value",
+      "type_string": "split_join_app::split_join::compute_store_value",
+      "is_pipe": false,
+      "parent_pipe": 2,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94846478567648,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567688
+      ]
+    },
+    {
+      "id": 4,
+      "name": "south",
+      "type_string": "pipeline",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        5
+      ],
+      "input_dataset_ids": [
+        94846478567576,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567616
+      ]
+    },
+    {
+      "id": 5,
+      "name": "south/compute_store_value",
+      "type_string": "split_join_app::split_join::compute_store_value",
+      "is_pipe": false,
+      "parent_pipe": 4,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94846478567576,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567616
+      ]
+    },
+    {
+      "id": 6,
+      "name": "east",
+      "type_string": "pipeline",
+      "is_pipe": true,
+      "parent_pipe": null,
+      "pipe_children": [
+        7
+      ],
+      "input_dataset_ids": [
+        94846478567792,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567832
+      ]
+    },
+    {
+      "id": 7,
+      "name": "east/compute_store_value",
+      "type_string": "split_join_app::split_join::compute_store_value",
+      "is_pipe": false,
+      "parent_pipe": 6,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94846478567792,
+        140737158842336
+      ],
+      "output_dataset_ids": [
+        94846478567832
+      ]
+    },
+    {
+      "id": 8,
+      "name": "join_values",
+      "type_string": "split_join_app::split_join::pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        94846478567688,
+        94846478567616,
+        94846478567832
+      ],
+      "output_dataset_ids": [
+        140737158842224
+      ]
+    },
+    {
+      "id": 9,
+      "name": "build_report",
+      "type_string": "split_join_app::split_join::build_report",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140737158842224
+      ],
+      "output_dataset_ids": [
+        140737158842192
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 0,
+      "to_node": 1,
+      "dataset_id": 140737158842216
+    },
+    {
+      "from_node": 1,
+      "to_node": 3,
+      "dataset_id": 94846478567648
+    },
+    {
+      "from_node": 1,
+      "to_node": 5,
+      "dataset_id": 94846478567576
+    },
+    {
+      "from_node": 1,
+      "to_node": 7,
+      "dataset_id": 94846478567792
+    },
+    {
+      "from_node": 3,
+      "to_node": 8,
+      "dataset_id": 94846478567688
+    },
+    {
+      "from_node": 5,
+      "to_node": 8,
+      "dataset_id": 94846478567616
+    },
+    {
+      "from_node": 7,
+      "to_node": 8,
+      "dataset_id": 94846478567832
+    },
+    {
+      "from_node": 8,
+      "to_node": 9,
+      "dataset_id": 140737158842224
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140737158842080,
+      "name": "catalog.all_inventory",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140737158842216,
+      "name": "catalog.grouped",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<std::collections::hash::map::HashMap<alloc::string::String, polars_core::frame::dataframe::DataFrame>>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567648,
+      "name": "catalog.stores.north.inventory",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567576,
+      "name": "catalog.stores.south.inventory",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567792,
+      "name": "catalog.stores.east.inventory",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140737158842336,
+      "name": "params.low_stock_threshold",
+      "type_string": "pondrs::datasets::param::Param<i64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567688,
+      "name": "catalog.stores.north.total_value",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<f64>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567616,
+      "name": "catalog.stores.south.total_value",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<f64>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 94846478567832,
+      "name": "catalog.stores.east.total_value",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<f64>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 140737158842224,
+      "name": "catalog.store_values",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<std::collections::hash::map::HashMap<alloc::string::String, f64>>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 140737158842192,
+      "name": "catalog.report",
+      "type_string": "pondrs::datasets::json::JsonDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

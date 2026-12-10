@@ -1,0 +1,1 @@
+{"data":[{"type":"bar","x":["Min","Avg","Max"],"y":[-5.2,16.911111111111115,50.0],"name":"Temperature"}],"layout":{"title":{"text":"Weather Analysis 2024 - Temperature Summary"},"yaxis":{"title":{"text":"Temperature (C)"}}},"config":{},"frames":null}

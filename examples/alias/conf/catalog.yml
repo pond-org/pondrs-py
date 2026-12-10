@@ -1,0 +1,6 @@
+csv_text:
+  path: out/fruits.csv
+csv_data:
+  path: out/fruits.csv
+chart:
+  path: out/fruit_chart.json

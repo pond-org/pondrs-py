@@ -1,0 +1,124 @@
+{
+  "name": "register_example",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "read_sensor",
+      "type_string": "register_example::register_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140733369905360
+      ],
+      "output_dataset_ids": [
+        140733369905368
+      ]
+    },
+    {
+      "id": 1,
+      "name": "set_ok_led",
+      "type_string": "register_example::register_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140733369905360,
+        140733369905384
+      ],
+      "output_dataset_ids": [
+        140733369905264
+      ]
+    },
+    {
+      "id": 2,
+      "name": "set_warn_led",
+      "type_string": "register_example::register_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140733369905360,
+        140733369905384,
+        140733369905386
+      ],
+      "output_dataset_ids": [
+        140733369905296
+      ]
+    },
+    {
+      "id": 3,
+      "name": "set_crit_led",
+      "type_string": "register_example::register_pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140733369905360,
+        140733369905386
+      ],
+      "output_dataset_ids": [
+        140733369905328
+      ]
+    }
+  ],
+  "edges": [],
+  "datasets": [
+    {
+      "id": 140733369905360,
+      "name": "catalog.sensor",
+      "type_string": "pondrs::datasets::register::RegisterDataset<u16>",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905368,
+      "name": "catalog.status",
+      "type_string": "pondrs::datasets::register::RegisterDataset<u32>",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905384,
+      "name": "params.warn_threshold",
+      "type_string": "pondrs::datasets::param::Param<u16>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905264,
+      "name": "catalog.led_ok",
+      "type_string": "pondrs::datasets::gpio::GpioDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905386,
+      "name": "params.crit_threshold",
+      "type_string": "pondrs::datasets::param::Param<u16>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905296,
+      "name": "catalog.led_warn",
+      "type_string": "pondrs::datasets::gpio::GpioDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140733369905328,
+      "name": "catalog.led_crit",
+      "type_string": "pondrs::datasets::gpio::GpioDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

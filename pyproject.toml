@@ -1,0 +1,39 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pondrs"
+description = "Python bindings for the pondrs pipeline library"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dynamic = ["version"]
+# Values cross into Python as polars DataFrames and numpy arrays (PLAN.md D5).
+dependencies = ["polars>=1.20", "numpy>=1.24", "tomli>=2; python_version < '3.11'"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+
+[project.scripts]
+pondrs = "pondrs.cli:main"
+
+[dependency-groups]
+dev = ["maturin>=1.9,<2", "pytest>=8", "ty"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "pondrs._native"
+# Only for the wheel: with it in Cargo's default features, `cargo test` fails
+# to link (libpython symbols are left unresolved).
+features = ["pyo3/extension-module"]
+
+[tool.ty.environment]
+python = ".venv"
+
+[tool.ty.src]
+# Wrong on purpose; `python/tests/test_typing.py` checks it on its own.
+exclude = ["python/tests/typing/must_fail.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

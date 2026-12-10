@@ -1,0 +1,75 @@
+{
+  "name": "dyn_steps_app",
+  "nodes": [
+    {
+      "id": 0,
+      "name": "summarize",
+      "type_string": "dyn_steps_app::dyn_steps::pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140735565114424
+      ],
+      "output_dataset_ids": [
+        140735565114488
+      ]
+    },
+    {
+      "id": 1,
+      "name": "report",
+      "type_string": "dyn_steps_app::dyn_steps::pipeline::{{closure}}",
+      "is_pipe": false,
+      "parent_pipe": null,
+      "pipe_children": [],
+      "input_dataset_ids": [
+        140735565114488,
+        140735565114600
+      ],
+      "output_dataset_ids": [
+        140735565114464
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from_node": 0,
+      "to_node": 1,
+      "dataset_id": 140735565114488
+    }
+  ],
+  "datasets": [
+    {
+      "id": 140735565114424,
+      "name": "catalog.readings",
+      "type_string": "pondrs::datasets::polars::PolarsCsvDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140735565114488,
+      "name": "catalog.summary",
+      "type_string": "pondrs::datasets::memory::MemoryDataset<f64>",
+      "is_param": false,
+      "has_html": false,
+      "has_yaml": true
+    },
+    {
+      "id": 140735565114600,
+      "name": "params.threshold",
+      "type_string": "pondrs::datasets::param::Param<f64>",
+      "is_param": true,
+      "has_html": true,
+      "has_yaml": true
+    },
+    {
+      "id": 140735565114464,
+      "name": "catalog.report",
+      "type_string": "pondrs::datasets::json::JsonDataset",
+      "is_param": false,
+      "has_html": true,
+      "has_yaml": true
+    }
+  ]
+}

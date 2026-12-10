@@ -1,0 +1,1 @@
+{"data":[{"type":"bar","x":["Apples","Bananas","Cherries","Dates","Elderberries","Figs","Grapes"],"y":[35,22,48,15,31,9,42],"name":"Fruit Count"}],"layout":{"title":{"text":"Fruit Inventory"},"yaxis":{"title":{"text":"Count"}}},"config":{},"frames":null}
