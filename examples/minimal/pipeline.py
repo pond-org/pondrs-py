@@ -1,7 +1,7 @@
 """The minimal example (pondrs' `minimal.rs`): summarize readings, report
 whether their mean passes a threshold.
 
-    cd examples/minimal && python -m pondrs run
+    cd examples/minimal && python pipeline.py run
 """
 
 from __future__ import annotations
@@ -43,9 +43,12 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
 
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+    )
+    raise SystemExit(app.main(pipeline))

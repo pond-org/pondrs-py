@@ -1,9 +1,8 @@
-//! `pondrs` command-line parsing (PLAN.md §9.1).
+//! Command-line parsing for `pondrs.App` (PLAN.md §9.1).
 //!
 //! `run`, `check` and `viz` are pondrs' own clap subcommands
 //! ([`pondrs::app::cli::Command`]), flattened in, so their flags cannot drift
-//! from the Rust CLI. This adds `catalog list` and the options a Python
-//! project needs to find its pipeline.
+//! from the Rust CLI. This adds `catalog list` and `--threads`.
 
 use clap::{Parser, Subcommand};
 use pondrs::app::cli::Command as PondCommand;
@@ -11,7 +10,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
 #[derive(Parser)]
-#[command(name = "pondrs", about = "Run, check and visualize pondrs pipelines")]
+#[command(about = "Run, check and visualize a pondrs pipeline")]
 struct Cli {
     #[command(subcommand)]
     command: Cmd,
@@ -23,10 +22,6 @@ struct Cli {
     /// Path to parameters YAML config file.
     #[arg(long, global = true)]
     params_path: Option<String>,
-
-    /// The pipeline function, as `module:function` (default: `[tool.pondrs] pipeline`).
-    #[arg(long, global = true)]
-    pipeline: Option<String>,
 
     /// Threads for the parallel runner.
     #[arg(long, global = true)]
@@ -51,13 +46,14 @@ enum CatalogCmd {
     List,
 }
 
-/// Parse `argv` (without the program name). Returns a dict describing the
+/// Parse `argv` (without the program name; `prog` names it in help). Returns a dict describing the
 /// command, or `{"exit_code": n, "message": text}` for help, version and
 /// usage errors.
 #[pyfunction]
-pub fn parse_cli(py: Python<'_>, argv: Vec<String>) -> PyResult<Bound<'_, PyDict>> {
+#[pyo3(signature = (argv, prog = "pondrs"))]
+pub fn parse_cli<'py>(py: Python<'py>, argv: Vec<String>, prog: &str) -> PyResult<Bound<'py, PyDict>> {
     let d = PyDict::new(py);
-    let cli = match Cli::try_parse_from(std::iter::once("pondrs".to_owned()).chain(argv)) {
+    let cli = match Cli::try_parse_from(std::iter::once(prog.to_owned()).chain(argv)) {
         Ok(cli) => cli,
         Err(e) => {
             d.set_item("exit_code", e.exit_code())?;
@@ -67,7 +63,6 @@ pub fn parse_cli(py: Python<'_>, argv: Vec<String>) -> PyResult<Bound<'_, PyDict
     };
     d.set_item("catalog_path", cli.catalog_path)?;
     d.set_item("params_path", cli.params_path)?;
-    d.set_item("pipeline", cli.pipeline)?;
     d.set_item("threads", cli.threads)?;
     match cli.command {
         Cmd::Pond(PondCommand::Run { runner, param_overrides, catalog_overrides, nodes, from_nodes, to_nodes }) => {

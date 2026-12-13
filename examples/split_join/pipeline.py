@@ -2,7 +2,7 @@
 inventory by store, fan the groups out to one CSV per store, value each
 store in its own pipeline, fan the values back in and report.
 
-    cd examples/split_join && python -m pondrs run
+    cd examples/split_join && python pipeline.py run
 """
 
 from __future__ import annotations
@@ -95,15 +95,15 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
     return steps
 
 
-def hooks() -> list[pd.hooks.Hook]:
-    return [pd.hooks.Logging()]
-
-
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+        hooks=[pd.hooks.Logging()],
+    )
+    raise SystemExit(app.main(pipeline))

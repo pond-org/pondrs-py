@@ -116,23 +116,31 @@ def test_example(name: str, runner: str, tmp_path: Path, monkeypatch: pytest.Mon
 
 def test_recurrent_resumes_and_resizes_from_the_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
-    shutil.copytree(EXAMPLES / "recurrent", tmp_path, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out", "__pycache__"))
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.delitem(sys.modules, "pipeline", raising=False)
-    from pondrs.cli import main
+    module = _load("recurrent", tmp_path)
 
-    assert main(["run"]) == 0
+    def main(*argv: str) -> int:
+        app = pd.App.from_args(
+            module.Catalog,
+            module.Params,
+            list(argv),
+            catalog_path="conf/catalog.yml",
+            params_path="conf/params.yml",
+        )
+        return app.main(module.pipeline)
+
+    assert main("run") == 0
     assert json.loads((tmp_path / "out/report.json").read_text()) == {"final_weights": 9.6875}
     (tmp_path / "out/ckpt/epoch_2.txt").write_text("0")
-    assert main(["run", "--from-nodes", "train/3"]) == 0
+    assert main("run", "--from-nodes", "train/3") == 0
     assert json.loads((tmp_path / "out/report.json").read_text()) == {"final_weights": 7.5}
-    assert main(["run", "--catalog", "checkpoints.count=20"]) == 0
+    assert main("run", "--catalog", "checkpoints.count=20") == 0
     assert (tmp_path / "out/ckpt/epoch_19.txt").exists()
-    assert main(["check"]) == 0
-    assert main(["viz", "--output", "g.json"]) == 0
+    assert main("check") == 0
+    assert main("viz", "--output", "g.json") == 0
     graph = json.loads((tmp_path / "g.json").read_text())
     assert [n["name"] for n in graph["nodes"]][:2] == ["train", "train/0"]
-    assert main(["catalog", "list"]) == 0
-    assert main(["--help"]) == 0
-    assert main(["run", "--nodes", "a", "--from-nodes", "b"]) == 2
-    monkeypatch.delitem(sys.modules, "pipeline", raising=False)
+    assert main("catalog", "list") == 0
+    for argv, code in ((["--help"], 0), (["run", "--nodes", "a", "--from-nodes", "b"], 2)):
+        with pytest.raises(SystemExit) as info:
+            main(*argv)
+        assert info.value.code == code

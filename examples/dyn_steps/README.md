@@ -8,8 +8,8 @@ Exercises: conditional steps, `Param[bool]`, PolarsCsv, Json.
 
 ```sh
 cd examples/dyn_steps
-python -m pondrs run
-python -m pondrs run --params include_report=false
+python pipeline.py run
+python pipeline.py run --params include_report=false
 ```
 
 Outputs go to `out/`. `expected/` holds what the Rust original produces (from `scripts/rust_example_names.sh`); `python/tests/test_examples.py` checks this example against it.

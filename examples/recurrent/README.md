@@ -8,9 +8,9 @@ Exercises: `pd.recurrent`, `Indexed[Text]`, Text, Json, `--from-nodes`, `--catal
 
 ```sh
 cd examples/recurrent
-python -m pondrs run
-python -m pondrs run --from-nodes train/3
-python -m pondrs run --catalog checkpoints.count=20
+python pipeline.py run
+python pipeline.py run --from-nodes train/3
+python pipeline.py run --catalog checkpoints.count=20
 ```
 
 Outputs go to `out/`. `expected/` holds what the Rust original produces (from `scripts/rust_example_names.sh`); `python/tests/test_examples.py` checks this example against it.

@@ -17,16 +17,18 @@
     def pipeline(cat: Catalog, p: Params) -> list[pd.Step]:
         return [summarize(cat.raw).to(cat.summary), ...]
 
-    ctx = pd.Context(Catalog.from_yaml("conf/catalog.yml"), Params.from_yaml("conf/params.yml"))
-    ctx.run(pipeline(ctx.catalog, ctx.params))
+    if __name__ == "__main__":  # python pipeline.py run|check|viz|catalog list
+        app = pd.App.from_args(Catalog, Params, catalog_path="conf/catalog.yml", params_path="conf/params.yml")
+        raise SystemExit(app.main(pipeline))
 
 See PLAN.md in the repository for the design.
 """
 
-from . import hooks, lib
+from . import app, hooks, lib
 from ._catalog import Catalog, CatalogError, Indexed, Params, Templated, dataset, param
 from ._native import Cancelled, CancelToken, PipelineError, __version__, cancelled
 from ._pipeline import Context, Pipeline
+from .app import App
 from ._typing import (
     AliasStep,
     Call,
@@ -53,15 +55,9 @@ from ._typing import (
 )
 
 
-def load_ipython_extension(ipython: object) -> None:
-    """`%load_ext pondrs`: see `pondrs.ipython`."""
-    from .ipython import load_ipython_extension as load
-
-    load(ipython)
-
-
 __all__ = [
     "AliasStep",
+    "App",
     "Call",
     "CancelToken",
     "Cancelled",
@@ -89,13 +85,13 @@ __all__ = [
     "Templated",
     "__version__",
     "alias",
+    "app",
     "call",
     "cancelled",
     "dataset",
     "each_field",
     "hooks",
     "lib",
-    "load_ipython_extension",
     "node",
     "param",
     "pipeline",

@@ -12,23 +12,15 @@ engine is **Rust** (threads, not processes; Rust nodes never need the GIL).
 | `node(f, "a", "b")` | `f(cat.a).to(cat.b)`, checked by ty |
 | an unregistered output → `MemoryDataset` | `f(cat.a).out` / `.outs` |
 | modular pipeline + `namespace=` | a typed function called once per slot (`pd.Templated`, `pd.each_field`) |
-| `kedro run --from-nodes` | `pondrs run --from-nodes` |
-| `kedro viz` | `pondrs viz` |
+| `kedro run --from-nodes` | `python -m proj run --from-nodes` |
+| `kedro viz` | `python -m proj viz` |
 | no built-in caching | `pd.hooks.Cache()`: unchanged nodes are skipped |
 | no loops | `pd.recurrent` |
 | `ParallelRunner` (processes, pickling) | `--runner parallel`: threads, no pickling |
-| `%load_ext kedro.ipython` | `%load_ext pondrs` |
+| `%load_ext kedro.ipython` | `app = pd.App.from_yaml(Catalog, Params)` in the notebook |
+| project discovery (`settings.py`, `pipeline_registry.py`) | none: your script builds a `pd.App` and hands it the pipeline function |
 
 ## A project
-
-```toml
-# pyproject.toml
-[tool.pondrs]
-catalog = "proj.catalog:Catalog"
-params = "proj.catalog:Params"
-pipeline = "proj.pipeline:pipeline"
-# catalog_path = "conf/catalog.yml", params_path = "conf/params.yml" (defaults)
-```
 
 ```python
 # proj/catalog.py
@@ -65,12 +57,36 @@ def pipeline(cat: Catalog, p: Params) -> list[pd.Step]:
     ]
 ```
 
+```python
+# proj/__main__.py — the entry point, as in a pondrs Rust binary
+import pondrs as pd
+from .catalog import Catalog, Params
+from .pipeline import pipeline
+
+app = pd.App.from_args(
+    Catalog,
+    Params,
+    catalog_path="conf/catalog.yml",        # pondrs' default: conf/base/catalog.yml
+    params_path="conf/params.yml",          # pondrs' default: conf/base/parameters.yml
+    hooks=[pd.hooks.Logging(), pd.hooks.Cache()],
+)
+raise SystemExit(app.main(pipeline))
+```
+
 ```sh
-pondrs run                      # or: python -m pondrs run
-pondrs run --params threshold=0.7 --runner parallel
-pondrs check
-pondrs viz
-pondrs catalog list
+python -m proj run
+python -m proj run --params threshold=0.7 --runner parallel
+python -m proj check
+python -m proj viz
+python -m proj catalog list
+```
+
+In a notebook, build the app without the command line and run parts of it:
+
+```python
+app = pd.App.from_yaml(Catalog, Params, catalog_path="conf/catalog.yml", params_path="conf/params.yml")
+app.execute(pipeline, nodes=["clean"])
+app.catalog.cleaned.load()
 ```
 
 ## What is different

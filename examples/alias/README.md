@@ -8,7 +8,7 @@ Exercises: `pd.alias`, Text → PolarsCsv, Plotly.
 
 ```sh
 cd examples/alias
-python -m pondrs run
+python pipeline.py run
 ```
 
 Outputs go to `out/`. `expected/` holds what the Rust original produces (from `scripts/rust_example_names.sh`); `python/tests/test_examples.py` checks this example against it.

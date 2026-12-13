@@ -1,8 +1,8 @@
 """Conditional steps (pondrs' `dyn_steps_app.rs`): a param decides, while the
 pipeline is built, whether the report node is part of it.
 
-    cd examples/dyn_steps && python -m pondrs run
-    python -m pondrs run --params include_report=false
+    cd examples/dyn_steps && python pipeline.py run
+    python pipeline.py run --params include_report=false
 """
 
 from __future__ import annotations
@@ -46,9 +46,12 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
 
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+    )
+    raise SystemExit(app.main(pipeline))

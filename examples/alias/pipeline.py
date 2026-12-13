@@ -2,7 +2,7 @@
 declares that a `PolarsCsv` dataset over the same file holds the same data,
 and the next node reads it as a DataFrame.
 
-    cd examples/alias && python -m pondrs run
+    cd examples/alias && python pipeline.py run
 """
 
 from __future__ import annotations
@@ -43,15 +43,13 @@ def pipeline(cat: Catalog, params: None) -> list[pd.Step]:
     ]
 
 
-def hooks() -> list[pd.hooks.Hook]:
-    return [pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")]
-
-
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        catalog_path="conf/catalog.yml",
+        hooks=[pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")],
+    )
+    raise SystemExit(app.main(pipeline))

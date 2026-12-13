@@ -2,7 +2,7 @@
 summarize, detect anomalies, chart, and validate — which fails on purpose,
 to show how a node's error surfaces.
 
-    cd examples/weather && python -m pondrs run --runner parallel
+    cd examples/weather && python pipeline.py run --runner parallel
 """
 
 from __future__ import annotations
@@ -181,15 +181,15 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
     ]
 
 
-def hooks() -> list[pd.hooks.Hook]:
-    return [pd.hooks.Logging()]
-
-
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+        hooks=[pd.hooks.Logging()],
+    )
+    raise SystemExit(app.main(pipeline))

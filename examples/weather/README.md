@@ -8,7 +8,7 @@ Exercises: parallel runner, `PartitionedPolarsCsv`, Yaml, Plotly, nested params,
 
 ```sh
 cd examples/weather
-python -m pondrs run --runner parallel
+python pipeline.py run --runner parallel
 ```
 
 Outputs go to `out/`. `expected/` holds what the Rust original produces (from `scripts/rust_example_names.sh`); `python/tests/test_examples.py` checks this example against it.

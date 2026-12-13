@@ -309,12 +309,15 @@ class Catalog:
     _section: ClassVar[str] = "catalog"
     _extra: dict[str, Any]
     _prefix: str
+    _data: dict[str, Any]
 
     @classmethod
     def from_dict(cls: type[C], data: Mapping[str, Any] | None = None, overrides: Mapping[str, Any] | None = None) -> C:
         """Build from a dict of values (class defaults fill the rest)."""
         merged = _apply_overrides(dict(data or {}), overrides)
-        return _build_struct(cls, merged, [], cls._section)
+        obj = _build_struct(cls, merged, [], cls._section)
+        obj._data = merged
+        return obj
 
     @classmethod
     def from_yaml(cls: type[C], path: str | os.PathLike[str], overrides: Mapping[str, Any] | None = None) -> C:
@@ -325,6 +328,16 @@ class Catalog:
         if not isinstance(data, Mapping):
             raise CatalogError(f"{os.fspath(path)}: expected a mapping at the top level")
         return cls.from_dict(data, overrides)
+
+    def with_overrides(self: C, overrides: Mapping[str, Any]) -> C:
+        """A new instance from the values this one was built from, with
+        `overrides` (dotted keys) applied: `cat.with_overrides({"raw.path": "x.csv"})`."""
+        data = getattr(self, "_data", None)
+        if data is None:
+            raise CatalogError(f"'{self._prefix}' is a nested section; override it from the top-level {self._section}")
+        if self._extra:
+            raise CatalogError(f"cannot override '{self._prefix}': fields added with add() would be lost ({', '.join(self._extra)})")
+        return type(self).from_dict(data, overrides)
 
     def add(self, name: str, kind: type[DatasetBase], config: Mapping[str, Any] | None = None) -> Any:
         """Add an untyped field at runtime: `cat.add("extra", Json, {"path": "x.json"})`."""

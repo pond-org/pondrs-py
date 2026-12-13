@@ -61,7 +61,8 @@ def build() -> tuple[Catalog, Params]:
 
 def main() -> int:
     catalog, params = build()
-    pd.Context(catalog, params).run(pipeline(catalog, params))
+    app = pd.App(catalog, params)  # pondrs' `App::new`: no CLI, runs the pipeline
+    app.execute(pipeline)
     result = catalog.c.load()
     assert result == 256
     print(f"Pipeline result: {result}")

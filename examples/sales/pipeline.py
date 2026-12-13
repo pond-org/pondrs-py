@@ -1,8 +1,8 @@
 """The sales example (pondrs' `sales_app.rs`): filter months below a sales
 threshold, total them, and chart them.
 
-    cd examples/sales && python -m pondrs run
-    python -m pondrs viz
+    cd examples/sales && python pipeline.py run
+    python pipeline.py viz
 """
 
 from __future__ import annotations
@@ -58,15 +58,15 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
     ]
 
 
-def hooks() -> list[pd.hooks.Hook]:
-    return [pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")]
-
-
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+        hooks=[pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")],
+    )
+    raise SystemExit(app.main(pipeline))

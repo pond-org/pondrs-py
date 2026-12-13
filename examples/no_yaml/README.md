@@ -2,7 +2,7 @@
 
 The Python twin of pondrs' `no_std_example.rs`. A pipeline with a nested pipeline and a fallible node, with no config files.
 
-Exercises: `Catalog.from_dict`, Memory, `pd.pipeline`.
+Exercises: `Catalog.from_dict`, `pd.App` built from instances, Memory, `pd.pipeline`.
 
 ## Usage
 

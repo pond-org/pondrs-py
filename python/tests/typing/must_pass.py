@@ -93,3 +93,13 @@ def loads() -> None:
     ctx = pd.Context(cat, p)
     ctx.run(pipeline(cat, p), runner="parallel", hooks=[pd.hooks.Logging(), pd.hooks.Cache()], from_nodes=["train/3"])
     print(df, m, th, w, c, arr, summarize.func, bump)
+
+
+def apps() -> None:
+    app = pd.App.from_args(Catalog, Params, catalog_path="conf/catalog.yml", hooks=[pd.hooks.Logging()], runner="parallel")
+    app.with_args(["check"]).replace(threads=4).main(pipeline)
+    app.execute(pipeline, nodes=["report"])
+    pd.App(Catalog.from_dict({}), Params.from_dict({})).dispatch(pipeline)
+    c: Catalog = app.catalog
+    p: Params = app.params
+    print(c, p)

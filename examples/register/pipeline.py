@@ -6,7 +6,7 @@ memory addresses, which Python must not be handed. Here `PyDataset`
 subclasses read and write a simulated register file instead — which makes
 this example the showcase for datasets implemented in Python.
 
-    cd examples/register && python -m pondrs run
+    cd examples/register && python pipeline.py run
 """
 
 from __future__ import annotations
@@ -96,15 +96,15 @@ def pipeline(cat: Catalog, params: Params) -> list[pd.Step]:
     ]
 
 
-def hooks() -> list[pd.hooks.Hook]:
-    return [pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")]
-
-
 if __name__ == "__main__":
     import os
-    import sys
-
-    from pondrs.cli import main
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    sys.exit(main())
+    app = pd.App.from_args(
+        Catalog,
+        Params,
+        catalog_path="conf/catalog.yml",
+        params_path="conf/params.yml",
+        hooks=[pd.hooks.Logging(), pd.hooks.Viz("http://localhost:8080")],
+    )
+    raise SystemExit(app.main(pipeline))

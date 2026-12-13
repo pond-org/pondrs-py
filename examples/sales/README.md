@@ -8,8 +8,8 @@ Exercises: PolarsCsv, Plotly, `Memory[int]`, `Param[int]`, Logging and Viz hooks
 
 ```sh
 cd examples/sales
-python -m pondrs run
-python -m pondrs viz            # serve the graph on :8080
+python pipeline.py run
+python pipeline.py viz            # serve the graph on :8080
 ```
 
 Outputs go to `out/`. `expected/` holds what the Rust original produces (from `scripts/rust_example_names.sh`); `python/tests/test_examples.py` checks this example against it.

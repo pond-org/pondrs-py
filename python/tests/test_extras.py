@@ -1,4 +1,4 @@
-"""Hooks, viz export, Python datasets, IPython, embedding."""
+"""Hooks, viz export, Python datasets, embedding."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -89,28 +88,6 @@ def test_load_only_and_save_only_python_datasets() -> None:
         pd.Pipeline([pd.call(lambda v: (v,), cat.sink).to(cat.sink, name="bad")]).build()  # ty: ignore[invalid-argument-type]
     with pytest.raises(pd.CatalogError, match="'catalog.source': Source has no config field"):
         PyCat.from_dict({"source": {"nope": 1}})
-
-
-class FakeShell:
-    def __init__(self) -> None:
-        self.ns: dict[str, Any] = {}
-
-    def push(self, ns: dict[str, Any]) -> None:
-        self.ns.update(ns)
-
-
-def test_ipython_extension_defines_the_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    shutil.copytree(PACKAGE.parents[1] / "examples" / "minimal", tmp_path, dirs_exist_ok=True, ignore=shutil.ignore_patterns("out"))
-    monkeypatch.delitem(sys.modules, "pipeline", raising=False)
-    shell = FakeShell()
-    pd.load_ipython_extension(shell)
-    assert {"catalog", "params", "context", "pipeline"} <= set(shell.ns)
-    shell.ns["pipeline"].run_node("summarize")
-    assert shell.ns["catalog"].summary.load() == pytest.approx(0.65)
-    shell.ns["pipeline"].run()
-    assert shell.ns["catalog"].report.load() == {"mean": pytest.approx(0.65), "passed": True}
-    assert shell.ns["params"].threshold._repr_html_().startswith("<pre")
-    monkeypatch.delitem(sys.modules, "pipeline", raising=False)
 
 
 def test_the_python_layer_runs_under_another_package(tmp_path: Path) -> None:

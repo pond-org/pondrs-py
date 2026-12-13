@@ -23,6 +23,10 @@ class Catalog(pd.Catalog):
     sink: Sink
 
 
+class Other(pd.Catalog):
+    report: Json
+
+
 class Params(pd.Params):
     column: pd.Param[str]
     threshold: pd.Param[float]
@@ -54,3 +58,18 @@ def mistakes(cat: Catalog, p: Params) -> None:
     filter_rows(summarize(cat.raw).out, p.column, p.threshold)  # expect: invalid-argument-type
     p.threshold.save(1.0)  # expect: missing-attribute
     print(wrong)
+
+
+def other_pipeline(cat: Other, p: Params) -> list[pd.Step]:
+    return []
+
+
+def no_params_pipeline(cat: Catalog, p: None) -> list[pd.Step]:
+    return []
+
+
+def app_mistakes() -> None:
+    app = pd.App.from_args(Catalog, Params)
+    app.main(other_pipeline)  # expect: invalid-argument-type
+    app.main(no_params_pipeline)  # expect: invalid-argument-type
+    pd.App.from_yaml(Catalog, Params, runnr="parallel")  # expect: no-matching-overload

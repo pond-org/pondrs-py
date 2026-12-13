@@ -3,7 +3,7 @@
 Python twins of the pondrs examples in `../yggdrasil/examples/` (PLAN.md §10).
 Each has `pipeline.py` (catalog, params, nodes, pipeline), `conf/` (YAML),
 `data/` (inputs), `expected/` (the Rust original's graph and outputs) and a
-`README.md`. Run one from its directory with `python -m pondrs run`;
+`README.md`. Run one from its directory with `python pipeline.py run`;
 `python/tests/test_examples.py` checks every one against its Rust original,
 and `ty check` checks them all.
 

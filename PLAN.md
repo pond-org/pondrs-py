@@ -42,6 +42,7 @@ Decisions taken while implementing, each also noted where it applies:
 | `UnconventionalDatasetType` | not reported for dynamic catalogs | §3.4 |
 | Embedding | relative imports; the project vendors `python/pondrs` | §4.3 |
 | CLI reuse | pondrs' `Command` flattened as a clap subcommand; no pondrs change | §9.1 |
+| Entry point | explicit `pd.App` (like `pondrs::app::App`), keyword options; no `[tool.pondrs]` discovery, no `pondrs` console script, no `%load_ext` (owner's call) | §9.1 |
 | Golden outputs | committed under `examples/<name>/expected/` | §10 |
 | Test functions | `pondrs.testing`, registered by the default wheel | §6.2 |
 
@@ -294,7 +295,8 @@ python/pondrs/
   _registry.py        # builds pondrs.lib / pondrs.testing from the native registry
   lib.py, lib.pyi     # registered datasets/functions/types; GENERATED stubs
   testing.py, testing.pyi
-  hooks.py project.py cli.py __main__.py ipython.py
+  hooks.py
+  app.py              # App (pondrs::app::App's counterpart): commands, CLI, dispatch
   _native.pyi         # stubs for the native module
   py.typed
 tests/                # Rust integration tests (cargo test): dynamic, sales parity, stubgen, smoke
@@ -578,9 +580,9 @@ runner names, `from_nodes`, `RetentionHook` globs are checked when used.
 
 ### D10. Kedro-friendly features (Agreed: these and only these)
 
-1. CLI verbs (section 9.1).
+1. CLI verbs (section 9.1), through `pd.App` in the project's own script.
 2. Outputs not in the catalog default to in-memory datasets (9.2).
-3. `%load_ext pondrs` (9.3).
+3. ~~`%load_ext pondrs`~~ (9.3) — dropped with project discovery; notebooks build a `pd.App`.
 4. A "coming from Kedro" guide (9.4).
 
 ---
@@ -869,31 +871,51 @@ event).
 
 ## 9. Kedro-friendly features (D10)
 
-### 9.1 CLI
+### 9.1 CLI: `pd.App`
 
-`pondrs` console script (`python -m pondrs`):
+**Decided (owner, Dec 2026): explicit over discovered.** The first
+implementation found the catalog, params, pipeline and hooks through
+`[tool.pondrs]` in `pyproject.toml` and ran them from a `pondrs` console
+script. That was replaced by `pd.App` (`python/pondrs/app.py`), modelled on
+`pondrs::app::App`: the project's own script builds the app and hands it the
+pipeline function, as a pondrs binary's `main` does.
+
+```python
+app = pd.App.from_args(                       # App::from_args
+    Catalog, Params,                          # classes; Params optional
+    catalog_path="conf/catalog.yml",          # default: conf/base/catalog.yml (pondrs')
+    params_path="conf/params.yml",            # default: conf/base/parameters.yml; None = class defaults
+    hooks=[pd.hooks.Logging()],               # with_hooks
+    runner="sequential", threads=None, name=None,
+)
+raise SystemExit(app.main(pipeline))          # dispatch, with exit codes
+```
+
+| pondrs (Rust) | pondrs-py |
+|---|---|
+| `App::new(catalog, params)` | `pd.App(catalog, params=None, *, hooks, runner, threads, command, name)` |
+| `App::from_yaml(c, p)` | `pd.App.from_yaml(Catalog, Params=None, *, catalog_path, params_path, ...)` |
+| `App::from_args(args)` | `pd.App.from_args(Catalog, Params=None, argv=None, *, ...)`; CLI paths/runner/threads beat the keywords |
+| `.with_hooks(h)`, `.with_runners(r)`, `.with_command(c)` | keyword arguments, or `app.replace(hooks=..., command=...)` |
+| `.with_args(args)` | `app.with_args(argv=None)`: command, `--runner`, `--threads`, `--params` **and** `--catalog` overrides (`Catalog.with_overrides` rebuilds from the stored source values); `--catalog-path`/`--params-path` are refused, not ignored |
+| `Command::{Run, Check, Viz}` | `pd.app.{Run(nodes, from_nodes, to_nodes), Check(), Viz(port, output, export), CatalogList()}` |
+| `.execute(f)` / `.dispatch(f)` | `app.execute(f, *, nodes=..., ...)` / `app.dispatch(f)`; `app.main(f)` returns an exit code |
+
+`App` is generic in the catalog and params types, so ty checks that the
+pipeline function takes them (`python/tests/typing/must_fail.py`). The
+command line is parsed in Rust with pondrs' own clap `Command`, flattened
+next to `catalog list` and `--threads` (`src/py/cli.rs`), so flags can't
+drift; help and usage errors raise `SystemExit` as clap would exit.
 
 ```
-pondrs run   [--pipeline module:function] [--runner sequential|parallel] [--threads N]
-             [--params k=v ...] [--catalog k=v ...] [--nodes a,b] [--from-nodes a] [--to-nodes b]
-             [--catalog-path conf/catalog.yml] [--params-path conf/params.yml]
-pondrs check
-pondrs viz   [--port 8080] [--output graph.json] [--export file.html]
-pondrs catalog list     # dataset paths, kinds, load/save types, persistent?, cached?
+python pipeline.py run   [--runner sequential|parallel] [--threads N]
+                         [--params k=v ...] [--catalog k=v ...] [--nodes a,b] [--from-nodes a] [--to-nodes b]
+                         [--catalog-path conf/catalog.yml] [--params-path conf/params.yml]
+python pipeline.py check
+python pipeline.py viz   [--port 8080] [--output graph.json] [--export file.html]
+python pipeline.py catalog list   # names, kinds, load/save types, persistent?
 ```
 
-- Discovery via `pyproject.toml`: `[tool.pondrs] catalog = "proj.catalog:MyCatalog"`,
-  `params = ...`, `pipeline = "proj.pipeline:pipeline"`.
-- **Reuse pondrs' parser:** `pondrs::app::cli::{CliArgs, Command}` are public
-  clap types. Parse argv in Rust with them (extended via a wrapper `Parser`
-  that `#[command(flatten)]`s or mirrors them plus `--pipeline`/`--threads`
-  and `catalog list`), so flags can't drift. If flattening requires pondrs to
-  derive `Args` instead of `Parser`, that is a small pondrs change — ask first.
-  **Implemented without a pondrs change:** pondrs' `Command` (a
-  `Subcommand`) is flattened into this crate's own subcommand enum next to
-  `catalog list`; `--catalog-path`/`--params-path` are mirrored as global
-  options, plus `--pipeline` and `--threads`. `hooks = "module:fn"` in
-  `[tool.pondrs]` names a function returning the hooks for `run`.
 - No `--tags`.
 
 ### 9.2 Memory outputs
@@ -907,11 +929,12 @@ Typed via overload-per-count. Each creates a `Memory` leaf in an implicit
 `_memory` catalog section, so names still resolve. Not persistent, so
 `CacheHook` won't skip their producers (pondrs semantics; documented).
 
-### 9.3 IPython
+### 9.3 IPython — dropped
 
-`%load_ext pondrs` reads `[tool.pondrs]` and defines `catalog`, `params`,
-`pipeline`; adds `pipeline.run_node("train/3")` and rich display (`html()`,
-DataFrame/image previews).
+`%load_ext pondrs` depended on `[tool.pondrs]` discovery and went with it
+(9.1). In a notebook: `app = pd.App.from_yaml(...)`, then
+`app.execute(pipeline, nodes=["train/3"])` and `app.catalog.x.load()`.
+Datasets keep their rich display (`_repr_html_`).
 
 ### 9.4 `docs/from-kedro.md`
 
@@ -922,12 +945,12 @@ DataFrame/image previews).
 | `node(f, "a", "b")` | `f(cat.a).to(cat.b)`, checked by ty |
 | unregistered output → MemoryDataset | `.out` / `.outs` |
 | modular pipeline + `namespace=` | a typed function called per slot |
-| `kedro run --from-nodes` | `pondrs run --from-nodes` |
+| `kedro run --from-nodes` | `python pipeline.py run --from-nodes` |
 | kedro-viz | `pondrs viz` |
 | no built-in caching | `pd.hooks.Cache`: unchanged nodes are skipped |
 | no loops | `pd.recurrent` |
 | `ParallelRunner` (processes, pickling) | threads, no pickling, Rust nodes don't need the GIL |
-| `%load_ext kedro.ipython` | `%load_ext pondrs` |
+| `%load_ext kedro.ipython` | `pd.App.from_yaml(...)` in the notebook |
 
 ---
 
@@ -942,8 +965,8 @@ Every example in `../yggdrasil/examples/` gets a Python version at
   `*_data/` dir;
 - `README.md` — usage, and any adaptation from the Rust original.
 
-Runnable via `python -m pondrs run` (`[tool.pondrs]` in a per-example
-`pyproject.toml` or `--pipeline examples.sales.pipeline:pipeline`) or directly.
+Runnable as `python pipeline.py run|check|viz` from the example's directory:
+each ends with a `pd.App.from_args(...)` entry point (9.1).
 
 | Python example | Rust original | Features exercised | Adaptation |
 |---|---|---|---|
@@ -957,7 +980,7 @@ Runnable via `python -m pondrs run` (`[tool.pondrs]` in a per-example
 | `no_yaml` | `no_std_example.rs` | `Catalog.from_dict`, Memory | Python is never `no_std` and `CellDataset` exists only for it: same pipeline with Memory datasets and no conf files |
 | `register` | `register_example.rs` | `PyDataset` | `RegisterDataset`/`GpioDataset` take raw memory addresses — unsafe to expose. Simulated with `PyDataset` subclasses (a sensor register, GPIO pins); doubles as the `PyDataset` showcase |
 
-**As implemented:** each example also has `pyproject.toml` (`[tool.pondrs]`),
+**As implemented:** each example also has
 `data/` (inputs) and `expected/`; outputs go to `out/` (gitignored). pondrs'
 `*_data/` dirs turned out to be **gitignored** (written by running the
 examples), so there were no committed goldens to read:
@@ -1029,7 +1052,7 @@ opaque), `get_type_hints` checks at build, exception re-raise, `pd.alias`,
 
 ### Phase 6: Kedro-friendly features — done
 
-CLI (9.1), `.out`/`.outs` (9.2), IPython (9.3), `docs/from-kedro.md` (9.4).
+CLI via `pd.App` (9.1), `.out`/`.outs` (9.2), `docs/from-kedro.md` (9.4); IPython (9.3) dropped.
 
 ### Phase 7: consumer — trainrs
 
